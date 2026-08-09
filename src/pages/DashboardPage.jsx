@@ -10,17 +10,25 @@ import { Heatmap } from '../components/Heatmap';
 import { Leaderboard } from '../components/Leaderboard';
 import { DailyRewardBanner } from '../components/DailyRewardBanner';
 import { LateNightTimer } from '../components/LateNightTimer';
-import { mockDay12Challenge, mockNextAchievement, mockAICoachTip } from '../data/mockData';
+import { mockDay12Challenge, mockNextAchievement, mockAICoachTip, mockUserProfile } from '../data/mockData';
 import { fadeInUp, staggerContainer } from '../animations/variants';
 
 export const DashboardPage = ({ onOpenAchievements }) => {
-  const { profile, journey, toggleStreakFreeze, activityLogs, recoverStreakWithShield } = useGamification();
+  const { profile = mockUserProfile, journey = [], toggleStreakFreeze, activityLogs = [], recoverStreakWithShield } = useGamification() || {};
 
-  const isFirstDay = profile.id === 'firstDay' || profile.totalCompletedDays === 0;
-  const isMissedDay = profile.missedYesterday || profile.id === 'missedDay';
-  const isEmptyProfile = profile.id === 'emptyProfile';
+  const safeProfile = { ...mockUserProfile, ...profile };
+  const momentumDays = safeProfile.momentumDays || mockUserProfile.momentumDays;
 
-  const progressPercent = Math.round((profile.totalCompletedDays / profile.totalDays) * 100);
+  const isFirstDay = safeProfile.id === 'firstDay' || safeProfile.totalCompletedDays === 0;
+  const isMissedDay = safeProfile.missedYesterday || safeProfile.id === 'missedDay';
+  const isEmptyProfile = safeProfile.id === 'emptyProfile';
+
+  const completedDays = safeProfile.totalCompletedDays ?? 11;
+  const totalDays = safeProfile.totalDays ?? 60;
+  const progressPercent = Math.round((completedDays / totalDays) * 100);
+
+  const streak = safeProfile.streak ?? 12;
+  const longestStreak = safeProfile.longestStreak ?? 15;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-24">
@@ -92,16 +100,16 @@ export const DashboardPage = ({ onOpenAchievements }) => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <img
-              src={profile.avatar}
-              alt={profile.name}
+              src={safeProfile.avatar}
+              alt={safeProfile.name}
               className="w-12 h-12 rounded-2xl object-cover ring-2 ring-cyan-400 shadow-md"
             />
             <div>
               <h1 className="text-lg font-black text-white tracking-tight">
-                {profile.name}
+                {safeProfile.name}
               </h1>
               <p className="text-xs text-slate-400 font-medium">
-                {profile.college} • <span className="text-cyan-400 font-bold">Lvl {profile.level}: {profile.levelTitle}</span>
+                {safeProfile.college} • <span className="text-cyan-400 font-bold">Lvl {safeProfile.level}: {safeProfile.levelTitle}</span>
               </p>
             </div>
           </div>
@@ -111,10 +119,10 @@ export const DashboardPage = ({ onOpenAchievements }) => {
             <Flame className="w-6 h-6 text-orange-500 fill-orange-500 animate-flame shrink-0" />
             <div>
               <div className="text-sm font-black text-white flex items-center gap-1">
-                <span>{profile.streak} DAY STREAK</span>
+                <span>{streak} DAY STREAK</span>
               </div>
               <p className="text-[11px] text-orange-400 font-semibold">
-                You're {profile.longestStreak - profile.streak > 0 ? `${profile.longestStreak - profile.streak} days` : '1 day'} away from your longest streak!
+                You're {longestStreak - streak > 0 ? `${longestStreak - streak} days` : '1 day'} away from your longest streak!
               </p>
             </div>
           </div>
@@ -207,7 +215,7 @@ export const DashboardPage = ({ onOpenAchievements }) => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           {/* Big Days Stat Counter */}
           <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-center">
-            <span className="text-4xl font-black text-orange-500 tracking-tight">{profile.streak}</span>
+            <span className="text-4xl font-black text-orange-500 tracking-tight">{streak}</span>
             <span className="text-xs font-black uppercase text-orange-400 tracking-wider">DAYS STREAK</span>
             <div className="flex gap-1 mt-1">
               <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
@@ -220,7 +228,7 @@ export const DashboardPage = ({ onOpenAchievements }) => {
           <div className="sm:col-span-2 space-y-2">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Weekly Proof-of-Work Log</span>
             <div className="grid grid-cols-7 gap-1.5">
-              {profile.momentumDays.map((m, idx) => (
+              {momentumDays.map((m, idx) => (
                 <div key={idx} className="flex flex-col items-center gap-1">
                   <span className="text-[10px] font-mono text-slate-400">{m.day}</span>
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold border transition-all ${

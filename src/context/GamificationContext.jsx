@@ -6,7 +6,7 @@ const GamificationContext = createContext();
 export const GamificationProvider = ({ children }) => {
   const [profile, setProfile] = useState(() => {
     const saved = localStorage.getItem('abtalks_profile');
-    return saved ? JSON.parse(saved) : mockUserProfile;
+    return saved ? { ...mockUserProfile, ...JSON.parse(saved) } : mockUserProfile;
   });
 
   const [journey, setJourney] = useState(() => {
@@ -54,7 +54,6 @@ export const GamificationProvider = ({ children }) => {
       setProfile(selected);
 
       if (presetKey === 'firstDay') {
-        // Reset journey status to day 1 active
         setJourney(prev => prev.map(d => ({
           ...d,
           status: d.day === 1 ? 'current' : 'locked'
@@ -62,7 +61,6 @@ export const GamificationProvider = ({ children }) => {
         setDailyRewardClaimed(false);
         localStorage.removeItem('abtalks_daily_reward');
       } else if (presetKey === 'missedDay') {
-        // Reset streak to 0 but keep past days
         setJourney(prev => prev.map(d => ({
           ...d,
           status: d.day <= 10 ? 'completed' : d.day === 11 ? 'locked' : d.day === 12 ? 'current' : 'locked'
@@ -97,9 +95,9 @@ export const GamificationProvider = ({ children }) => {
     if (dailyRewardClaimed) return;
     const addedXp = 50;
     setProfile(prev => {
-      const newXp = prev.xp + addedXp;
-      let newLevel = prev.level;
-      if (newXp >= prev.xpToNextLevel) {
+      const newXp = (prev.xp || 0) + addedXp;
+      let newLevel = prev.level || 1;
+      if (newXp >= (prev.xpToNextLevel || 500)) {
         newLevel += 1;
       }
       return {
@@ -111,7 +109,6 @@ export const GamificationProvider = ({ children }) => {
     setDailyRewardClaimed(true);
     localStorage.setItem('abtalks_daily_reward', 'claimed');
     
-    // Add log
     const newLog = {
       id: Date.now(),
       type: "reward",
@@ -124,7 +121,7 @@ export const GamificationProvider = ({ children }) => {
 
   // Toggle Streak Freeze
   const toggleStreakFreeze = () => {
-    if (profile.streakFreezeCount <= 0 && !profile.streakFreezeActive) return;
+    if ((profile.streakFreezeCount || 0) <= 0 && !profile.streakFreezeActive) return;
     setProfile(prev => {
       if (prev.streakFreezeActive) {
         return { ...prev, streakFreezeActive: false };
@@ -132,7 +129,7 @@ export const GamificationProvider = ({ children }) => {
         return {
           ...prev,
           streakFreezeActive: true,
-          streakFreezeCount: Math.max(0, prev.streakFreezeCount - 1)
+          streakFreezeCount: Math.max(0, (prev.streakFreezeCount || 1) - 1)
         };
       }
     });
@@ -143,9 +140,9 @@ export const GamificationProvider = ({ children }) => {
     const dayObj = journey.find(d => d.day === dayNum);
     const wasAlreadyCompleted = dayObj?.status === 'completed';
 
-    const earnedXp = wasAlreadyCompleted ? 25 : 150;
-    const newStreak = wasAlreadyCompleted ? profile.streak : profile.streak + 1;
-    const newCompletedDays = wasAlreadyCompleted ? profile.totalCompletedDays : profile.totalCompletedDays + 1;
+    const earnedXp = wasAlreadyCompleted ? 25 : 100;
+    const newStreak = wasAlreadyCompleted ? (profile.streak || 12) : (profile.streak || 12) + 1;
+    const newCompletedDays = wasAlreadyCompleted ? (profile.totalCompletedDays || 11) : (profile.totalCompletedDays || 11) + 1;
 
     setJourney(prev =>
       prev.map(d => {
@@ -162,7 +159,7 @@ export const GamificationProvider = ({ children }) => {
     let unlockedBadge = null;
     setAchievements(prev =>
       prev.map(a => {
-        if (a.id === 'a5' && !a.unlocked) {
+        if (a.id === 'a4' && !a.unlocked) {
           unlockedBadge = a.title;
           return { ...a, unlocked: true, unlockedAt: 'Just now' };
         }
@@ -171,10 +168,10 @@ export const GamificationProvider = ({ children }) => {
     );
 
     setProfile(prev => {
-      const totalXp = prev.xp + earnedXp;
-      let newLevel = prev.level;
-      let newXpToNext = prev.xpToNextLevel;
-      if (totalXp >= prev.xpToNextLevel) {
+      const totalXp = (prev.xp || 1850) + earnedXp;
+      let newLevel = prev.level || 5;
+      let newXpToNext = prev.xpToNextLevel || 2500;
+      if (totalXp >= newXpToNext) {
         newLevel += 1;
         newXpToNext += 1000;
       }
@@ -184,9 +181,9 @@ export const GamificationProvider = ({ children }) => {
         level: newLevel,
         xpToNextLevel: newXpToNext,
         streak: newStreak,
-        longestStreak: Math.max(prev.longestStreak, newStreak),
+        longestStreak: Math.max(prev.longestStreak || 15, newStreak),
         totalCompletedDays: newCompletedDays,
-        weeklyProgress: Math.min(prev.weeklyGoal, prev.weeklyProgress + 1),
+        weeklyProgress: Math.min(prev.weeklyGoal || 7, (prev.weeklyProgress || 6) + 1),
         missedYesterday: false,
       };
     });
@@ -204,7 +201,7 @@ export const GamificationProvider = ({ children }) => {
       day: dayNum,
       xpEarned: earnedXp,
       newStreak: newStreak,
-      unlockedBadge: unlockedBadge || "Challenge Master",
+      unlockedBadge: unlockedBadge || "Consistent Builder",
       repoUrl,
       linkedinUrl
     });

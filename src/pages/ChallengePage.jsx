@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   ArrowLeft, Clock, Zap, CheckSquare, ExternalLink, 
   BookOpen, Code2, Sparkles, CheckCircle2, Copy, Send, AlertCircle
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useGamification } from '../context/GamificationContext';
+import { mockDay12Challenge } from '../data/mockData';
 
 const GithubIcon = ({ className }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24">
@@ -16,31 +19,17 @@ const LinkedinIcon = ({ className }) => (
     <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
   </svg>
 );
-import { Link } from 'react-router-dom';
-import { useGamification } from '../context/GamificationContext';
-import { mockDay12Challenge } from '../data/mockData';
-import { fadeInUp, staggerContainer } from '../animations/variants';
 
 export const ChallengePage = () => {
   const { submitChallenge, journey } = useGamification();
 
   const day12Status = journey.find(j => j.day === 12)?.status === 'completed';
 
-  const [checklist, setChecklist] = useState(mockDay12Challenge.checklist);
   const [repoUrl, setRepoUrl] = useState('');
   const [linkedinUrl, setLinkedinUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-
-  const toggleChecklistItem = (id) => {
-    setChecklist(prev =>
-      prev.map(item => item.id === id ? { ...item, completed: !item.completed } : item)
-    );
-  };
-
-  const completedCount = checklist.filter(c => c.completed).length;
-  const progressPercent = Math.round((completedCount / checklist.length) * 100);
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(mockDay12Challenge.codeSnippet);
@@ -51,7 +40,7 @@ export const ChallengePage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!repoUrl || !repoUrl.includes('github.com')) {
-      setErrorMsg('Please enter a valid GitHub repository URL (e.g., https://github.com/username/repo)');
+      setErrorMsg('Please enter a valid GitHub repository URL (e.g., https://github.com/username/weather-dashboard)');
       return;
     }
     setErrorMsg('');
@@ -64,24 +53,24 @@ export const ChallengePage = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-24">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-24">
       
-      {/* Navigation Top Bar */}
+      {/* Top Navigation */}
       <div className="flex items-center justify-between">
         <Link
           to="/dashboard"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-indigo-500 transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-cyan-400 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Dashboard</span>
+          <span>← Back to Dashboard</span>
         </Link>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-            Day 12 Challenge
+          <span className="text-[11px] font-black uppercase px-3 py-1 rounded-full sapphire-glass text-cyan-400 border border-cyan-500/40">
+            DAY 12 OF 60
           </span>
           {day12Status && (
-            <span className="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center gap-1">
+            <span className="text-[11px] font-extrabold uppercase px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Completed
             </span>
@@ -89,48 +78,71 @@ export const ChallengePage = () => {
         </div>
       </div>
 
-      {/* CHALLENGE HEADER */}
-      <div className="p-6 sm:p-8 rounded-3xl glass-panel border border-slate-200/80 dark:border-slate-800/80 space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-extrabold text-xs flex items-center gap-1 border border-amber-500/20">
-            <Zap className="w-3.5 h-3.5 fill-amber-500" />
-            +{mockDay12Challenge.xpReward} XP Reward
-          </span>
-
-          <span className="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
-            Est. {mockDay12Challenge.estimatedTime}
-          </span>
-
-          <span className="px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">
-            Difficulty: {mockDay12Challenge.difficulty}
-          </span>
+      {/* MISSION CONTROL HEADER */}
+      <div className="p-6 sm:p-8 rounded-3xl sapphire-glass border border-cyan-500/30 space-y-4 shadow-xl">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-mono font-bold uppercase text-cyan-400 tracking-wider">BUILD MISSION</span>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-          {mockDay12Challenge.title}
+        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+          BUILD: {mockDay12Challenge.title}
         </h1>
 
-        <p className="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-          {mockDay12Challenge.subtitle}
+        <div className="flex items-center gap-4 text-xs font-bold text-slate-300 pt-1">
+          <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 font-mono text-cyan-400">
+            {mockDay12Challenge.difficulty}
+          </span>
+          <span className="flex items-center gap-1.5 text-slate-300">
+            <Clock className="w-4 h-4 text-cyan-400" />
+            ⏱ {mockDay12Challenge.estimatedTime}
+          </span>
+          <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 flex items-center gap-1">
+            <Zap className="w-3.5 h-3.5 fill-amber-300" />
+            +{mockDay12Challenge.xpReward} XP
+          </span>
+        </div>
+      </div>
+
+      {/* MISSION REQUIREMENTS */}
+      <div className="p-6 rounded-3xl sapphire-glass border border-cyan-500/30 space-y-4 shadow-xl">
+        <h2 className="text-xs font-mono font-extrabold text-cyan-400 uppercase tracking-widest pb-2 border-b border-cyan-500/20">
+          MISSION SPECIFICATIONS
+        </h2>
+
+        <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-light">
+          Build a responsive weather dashboard that displays:
         </p>
 
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2 pt-2">
-          {mockDay12Challenge.tags.map((tag, idx) => (
-            <span key={idx} className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 text-[11px] font-mono border border-slate-200 dark:border-slate-800">
-              #{tag}
+        <ul className="space-y-2.5 pt-1">
+          {mockDay12Challenge.missionSpecs.map((spec, idx) => (
+            <li key={idx} className="flex items-center gap-3 text-xs sm:text-sm text-slate-200 font-medium">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>{spec}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* WHAT YOU'LL PRACTICE */}
+      <div className="p-6 rounded-3xl sapphire-glass border border-cyan-500/30 space-y-3 shadow-xl">
+        <h2 className="text-xs font-mono font-extrabold text-cyan-400 uppercase tracking-widest pb-2 border-b border-cyan-500/20">
+          WHAT YOU'LL PRACTICE
+        </h2>
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          {mockDay12Challenge.practiceTopics.map((topic, idx) => (
+            <span key={idx} className="px-3.5 py-1.5 rounded-xl bg-slate-900 text-cyan-300 font-mono text-xs border border-cyan-500/30">
+              {topic}
             </span>
           ))}
         </div>
       </div>
 
-      {/* LEARNING RESOURCES */}
-      <div className="p-6 rounded-3xl glass-panel border border-slate-200/80 dark:border-slate-800/80 space-y-4">
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-indigo-500" />
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">Learning Resources</h2>
-        </div>
+      {/* RESOURCES & STARTER CODE */}
+      <div className="p-6 rounded-3xl sapphire-glass border border-cyan-500/30 space-y-4 shadow-xl">
+        <h2 className="text-xs font-mono font-extrabold text-cyan-400 uppercase tracking-widest pb-2 border-b border-cyan-500/20">
+          RESOURCES
+        </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {mockDay12Challenge.learningResources.map((res, idx) => (
@@ -139,107 +151,47 @@ export const ChallengePage = () => {
               href={res.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-4 rounded-2xl glass-card border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-500/50 transition-all space-y-2 group"
+              className="p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition-all space-y-1.5 group"
             >
-              <div className="flex items-center justify-between text-xs text-indigo-500 font-bold">
+              <div className="flex items-center justify-between text-xs font-bold text-cyan-400">
                 <span>{res.type}</span>
                 <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">{res.title}</h4>
-              <span className="text-[10px] text-slate-400 block">{res.readTime}</span>
+              <h4 className="text-xs font-bold text-white line-clamp-2">{res.title}</h4>
             </a>
           ))}
         </div>
-      </div>
-
-      {/* TASK INSTRUCTIONS & CODE STARTER */}
-      <div className="p-6 rounded-3xl glass-panel border border-slate-200/80 dark:border-slate-800/80 space-y-4">
-        <div className="flex items-center gap-2">
-          <Code2 className="w-5 h-5 text-indigo-500" />
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">Task Instructions</h2>
-        </div>
-
-        <ol className="space-y-2 pl-4 list-decimal text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          {mockDay12Challenge.instructions.map((step, idx) => (
-            <li key={idx} className="pl-1">{step}</li>
-          ))}
-        </ol>
 
         {/* Code Snippet */}
-        <div className="mt-4 rounded-2xl bg-slate-900 text-slate-200 p-4 font-mono text-xs overflow-x-auto relative border border-slate-800 shadow-xl">
+        <div className="mt-4 rounded-2xl bg-slate-950 text-slate-200 p-4 font-mono text-xs overflow-x-auto relative border border-slate-800">
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 text-[10px] text-slate-400">
-            <span>InteractiveCard.jsx</span>
+            <span>WeatherDashboard.jsx Starter</span>
             <button
               onClick={handleCopyCode}
-              className="flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
             >
               {copiedCode ? <CheckCircle2 className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-              <span>{copiedCode ? 'Copied' : 'Copy Snippet'}</span>
+              <span>{copiedCode ? 'Copied' : 'Copy Hint Snippet'}</span>
             </button>
           </div>
           <pre className="text-slate-300 leading-relaxed">{mockDay12Challenge.codeSnippet}</pre>
         </div>
       </div>
 
-      {/* INTERACTIVE CHECKLIST */}
-      <div className="p-6 rounded-3xl glass-panel border border-slate-200/80 dark:border-slate-800/80 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CheckSquare className="w-5 h-5 text-indigo-500" />
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Submission Checklist</h2>
-          </div>
-          <span className="text-xs font-mono font-bold text-indigo-500">{completedCount} of {checklist.length} ({progressPercent}%)</span>
-        </div>
-
-        {/* Checklist Progress Bar */}
-        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${progressPercent}%` }}
-            transition={{ duration: 0.5 }}
-            className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500"
-          />
-        </div>
-
-        <div className="space-y-2.5 pt-2">
-          {checklist.map((item) => (
-            <label
-              key={item.id}
-              onClick={() => toggleChecklistItem(item.id)}
-              className={`p-3 rounded-2xl border flex items-center gap-3 cursor-pointer transition-all ${
-                item.completed
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-900 dark:text-white'
-                  : 'bg-slate-100/50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={item.completed}
-                onChange={() => {}}
-                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
-              />
-              <span className={`text-xs font-medium ${item.completed ? 'line-through opacity-80' : ''}`}>
-                {item.label}
-              </span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* SUBMISSION FORM */}
-      <div className="p-6 sm:p-8 rounded-3xl glass-panel border border-indigo-500/30 dark:border-indigo-500/20 space-y-6 shadow-xl">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-pink-500 flex items-center justify-center text-white shadow-lg">
+      {/* SUBMIT YOUR PROOF FORM */}
+      <div className="p-6 sm:p-8 rounded-3xl sapphire-glass border border-cyan-500/40 space-y-6 shadow-2xl sapphire-glow">
+        <div className="flex items-center gap-3 pb-3 border-b border-cyan-500/20">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-400 to-indigo-500 flex items-center justify-center text-slate-950 shadow-lg font-black">
             <Send className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Submit Proof of Work</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Attach your GitHub repo and LinkedIn post to claim +150 XP</p>
+            <h2 className="text-lg font-black text-white uppercase tracking-wide">SUBMIT YOUR PROOF</h2>
+            <p className="text-xs text-slate-300">Paste your public GitHub repo & LinkedIn breakdown URLs</p>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -247,53 +199,51 @@ export const ChallengePage = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-              <GithubIcon className="w-4 h-4" />
-              <span>GitHub Repository URL <span className="text-rose-500">*</span></span>
+            <label className="text-xs font-bold text-white flex items-center gap-2">
+              <GithubIcon className="w-4 h-4 text-cyan-400" />
+              <span>GitHub Repository <span className="text-rose-400">*</span></span>
             </label>
             <input
               type="url"
               required
-              placeholder="https://github.com/username/abtalks-day12"
+              placeholder="https://github.com/username/weather-dashboard"
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl glass-card border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-              <LinkedinIcon className="w-4 h-4 text-blue-500" />
-              <span>LinkedIn Post URL (Optional)</span>
+            <label className="text-xs font-bold text-white flex items-center gap-2">
+              <LinkedinIcon className="w-4 h-4 text-blue-400" />
+              <span>LinkedIn Post <span className="text-slate-400 font-normal">(Optional)</span></span>
             </label>
             <input
               type="url"
               placeholder="https://linkedin.com/posts/username_abtalks-day12-activity"
               value={linkedinUrl}
               onChange={(e) => setLinkedinUrl(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl glass-card border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"
             />
           </div>
 
-          <motion.button
-            whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
-            whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
+          <button
             disabled={isSubmitting}
             type="submit"
-            className="w-full py-4 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white font-extrabold text-sm shadow-xl shadow-indigo-500/30 hover:brightness-110 transition-all flex items-center justify-center gap-2"
+            className="w-full py-4 rounded-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-pink-500 text-slate-950 font-black text-sm shadow-xl shadow-cyan-500/30 hover:scale-[1.01] active:scale-95 transition-all flex items-center justify-center gap-2 uppercase tracking-wide mt-2"
           >
             {isSubmitting ? (
               <span className="flex items-center gap-2">
-                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Verifying Submission & Unlocking XP...</span>
+                <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                <span>Verifying Mission Proof...</span>
               </span>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
-                <span>Submit Day 12 Challenge & Claim +150 XP</span>
+                <Sparkles className="w-4 h-4 fill-slate-950" />
+                <span>Submit Mission</span>
               </>
             )}
-          </motion.button>
+          </button>
         </form>
       </div>
 

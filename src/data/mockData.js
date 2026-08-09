@@ -4,10 +4,10 @@ export const mockUserProfile = {
   handle: "@alex_designcode",
   avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
   college: "IIT Bombay • B.Tech CSE",
-  track: "Full-Stack React & Next.js",
-  role: "Full-Stack Craftsperson",
+  track: "Full-Stack Web Dev Track",
+  role: "Student Developer",
   streak: 12,
-  longestStreak: 18,
+  longestStreak: 15,
   streakFreezeActive: true,
   streakFreezeCount: 2,
   xp: 1850,
@@ -17,9 +17,19 @@ export const mockUserProfile = {
   rank: 3,
   totalCompletedDays: 11,
   totalDays: 60,
-  weeklyGoal: 5,
-  weeklyProgress: 4,
+  weeklyGoal: 7,
+  weeklyProgress: 6,
   missedYesterday: false,
+  momentumDays: [
+    { day: "Mon", completed: true },
+    { day: "Tue", completed: true },
+    { day: "Wed", completed: true },
+    { day: "Thu", completed: true },
+    { day: "Fri", completed: true },
+    { day: "Sat", completed: false },
+    { day: "Sun", completed: true }
+  ],
+  percentile: 18 // Top 18% this week
 };
 
 export const presetProfiles = {
@@ -51,9 +61,19 @@ export const presetProfiles = {
     rank: 42,
     totalCompletedDays: 0,
     totalDays: 60,
-    weeklyGoal: 5,
+    weeklyGoal: 7,
     weeklyProgress: 0,
     missedYesterday: false,
+    momentumDays: [
+      { day: "Mon", completed: false },
+      { day: "Tue", completed: false },
+      { day: "Wed", completed: false },
+      { day: "Thu", completed: false },
+      { day: "Fri", completed: false },
+      { day: "Sat", completed: false },
+      { day: "Sun", completed: false }
+    ],
+    percentile: 95
   },
   missedDay: {
     id: "missedDay",
@@ -72,11 +92,21 @@ export const presetProfiles = {
     level: 4,
     levelTitle: "Consistent Builder",
     rank: 18,
-    totalCompletedDays: 14,
+    totalCompletedDays: 11,
     totalDays: 60,
-    weeklyGoal: 5,
-    weeklyProgress: 2,
+    weeklyGoal: 7,
+    weeklyProgress: 4,
     missedYesterday: true,
+    momentumDays: [
+      { day: "Mon", completed: true },
+      { day: "Tue", completed: true },
+      { day: "Wed", completed: true },
+      { day: "Thu", completed: true },
+      { day: "Fri", completed: false },
+      { day: "Sat", completed: false },
+      { day: "Sun", completed: false }
+    ],
+    percentile: 35
   },
   emptyProfile: {
     id: "emptyProfile",
@@ -97,9 +127,19 @@ export const presetProfiles = {
     rank: 99,
     totalCompletedDays: 0,
     totalDays: 60,
-    weeklyGoal: 5,
+    weeklyGoal: 7,
     weeklyProgress: 0,
     missedYesterday: false,
+    momentumDays: [
+      { day: "Mon", completed: false },
+      { day: "Tue", completed: false },
+      { day: "Wed", completed: false },
+      { day: "Thu", completed: false },
+      { day: "Fri", completed: false },
+      { day: "Sat", completed: false },
+      { day: "Sun", completed: false }
+    ],
+    percentile: 99
   }
 };
 
@@ -114,14 +154,14 @@ export const mockJourneyTimeline = Array.from({ length: 60 }, (_, i) => {
     "CSS Grid & Flexbox Mastery",
     "Tailwind Utility System",
     "JavaScript ES6+ Deep Dive",
-    "Async JS & Promises",
-    "DOM Manipulation",
+    "Async JS & Fetch API",
+    "DOM Manipulation & Events",
     "React Fundamentals & JSX",
     "Component State & Props",
     "Custom React Hooks",
     "Context API & State Mgmt",
     "Framer Motion Micro-Interactions",
-    "Responsive Mobile-First UI",
+    "Build a Weather Dashboard",
     "RESTful API Integration",
     "Next.js App Router Architecture",
     "TypeScript Type Safety",
@@ -129,70 +169,86 @@ export const mockJourneyTimeline = Array.from({ length: 60 }, (_, i) => {
     "Database Schema Design",
     "Prisma ORM & PostgreSQL",
     "Authentication with NextAuth",
-    "Tailwind Glassmorphism UI"
+    "Tailwind Glassmorphic Components"
   ];
 
   return {
     day: dayNum,
     title: `Day ${dayNum}: ${topics[i % topics.length]}`,
     category: dayNum <= 15 ? "Frontend Core" : dayNum <= 35 ? "Advanced React & Next.js" : dayNum <= 50 ? "Full-Stack Backend" : "Capstone Project",
-    difficulty: dayNum % 3 === 0 ? "Hard" : dayNum % 2 === 0 ? "Medium" : "Easy",
-    estimatedMinutes: 30 + (dayNum % 4) * 15,
-    xpReward: 100 + (dayNum % 3) * 25,
-    status: status, // completed, current, locked
+    difficulty: dayNum === 12 ? "Intermediate" : dayNum % 3 === 0 ? "Advanced" : "Intermediate",
+    estimatedMinutes: dayNum === 12 ? 90 : 30 + (dayNum % 4) * 15,
+    xpReward: dayNum === 12 ? 100 : 100 + (dayNum % 3) * 25,
+    status: status,
   };
 });
 
 export const mockDay12Challenge = {
   day: 12,
-  title: "Building Micro-Interactions with Framer Motion & Responsive Layouts",
-  subtitle: "Craft an Apple & Linear-inspired interactive component with gesture animations, subtle glows, and dark mode toggles.",
-  difficulty: "Medium",
-  estimatedTime: "45 mins",
-  xpReward: 150,
-  category: "UI/UX & Animation",
-  tags: ["React", "Framer Motion", "Tailwind CSS", "Mobile-First"],
-  instructions: [
-    "Design a mobile-first responsive layout tailored for a 390px viewport baseline.",
-    "Implement fluid entry animations using Framer Motion (`initial`, `animate`, `whileHover`, `whileTap`).",
-    "Add glassmorphism background effects with backdrop-blur and soft radial ambient lighting.",
-    "Ensure complete keyboard accessibility and touch target padding (>44px).",
-    "Publish your submission to GitHub and post your live preview breakdown on LinkedIn."
+  title: "Build a Weather Dashboard",
+  subtitle: "Create a responsive, real-time weather application that fetches live forecast metrics and displays dynamic weather condition icons.",
+  difficulty: "Intermediate",
+  estimatedTime: "90 minutes",
+  xpReward: 100,
+  category: "React & API Integration",
+  tags: ["React", "API Integration", "Responsive UI", "Tailwind CSS"],
+  missionSpecs: [
+    "Current temperature & location display",
+    "Live weather condition icons & descriptions",
+    "5-day forecast layout cards",
+    "Interactive location search bar with instant filter"
   ],
-  checklist: [
-    { id: "c1", label: "Set up Framer Motion gesture spring physics for card hover/tap", completed: true },
-    { id: "c2", label: "Create responsive grid breakpoints (sm, md, lg, xl)", completed: true },
-    { id: "c3", label: "Add glassmorphism card styling with subtle border glows", completed: false },
-    { id: "c4", label: "Verify touch target sizing for 390px mobile viewports", completed: false },
-    { id: "c5", label: "Copy live GitHub repo link & LinkedIn post URL", completed: false }
-  ],
+  practiceTopics: ["React Hooks", "API Integration", "Responsive Mobile-First UI"],
   learningResources: [
-    { title: "Framer Motion Gestures & Layout Animations", type: "Docs", url: "https://www.framer.com/motion/", readTime: "8 min read" },
-    { title: "Apple & Linear Design Systems Analysis", type: "Article", url: "#", readTime: "5 min read" },
-    { title: "Mobile-First Responsive Tailwind Best Practices", type: "Video", url: "#", readTime: "12 min watch" }
+    { title: "OpenWeather API Documentation", type: "📘 API Docs", url: "https://openweathermap.org/api", readTime: "5 min read" },
+    { title: "Building Weather Apps with React Hooks", type: "🎥 Video Guide", url: "#", readTime: "15 min watch" },
+    { title: "Starter Hint: Handling API Async States & Spinners", type: "💡 Starter Hint", url: "#", readTime: "3 min read" }
   ],
-  codeSnippet: `import { motion } from 'framer-motion';
+  codeSnippet: `import React, { useState, useEffect } from 'react';
 
-export const InteractiveCard = () => {
+export const WeatherDashboard = () => {
+  const [weather, setWeather] = useState(null);
+  const [city, setCity] = useState('Mumbai');
+
+  const fetchWeather = async (cityName) => {
+    // API Integration Example
+    const res = await fetch(\`https://api.weatherapi.com/v1/forecast.json?q=\${cityName}\`);
+    const data = await res.json();
+    setWeather(data);
+  };
+
+  useEffect(() => { fetchWeather(city); }, []);
+
   return (
-    <motion.div
-      whileHover={{ scale: 1.02, y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-      className="p-6 bg-white/10 dark:bg-slate-900/60 backdrop-blur-xl border border-white/20 dark:border-slate-800 rounded-3xl shadow-2xl"
-    >
-      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Linear Micro-Interaction</h3>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Tactile spring physics with subtle elevation shifts.</p>
-    </motion.div>
+    <div className="p-6 bg-slate-900 text-white rounded-3xl">
+      <h3 className="text-xl font-bold">{city} Weather</h3>
+      {weather && <p className="text-3xl font-extrabold mt-2">28°C • Sunny</p>}
+    </div>
   );
 };`
+};
+
+export const mockNextAchievement = {
+  id: "a_next",
+  title: "30-Day Builder",
+  description: "Complete 30 consecutive challenge days and build 30 public commits.",
+  icon: "🏆",
+  currentProgress: 28,
+  targetProgress: 30,
+  daysLeft: 2,
+};
+
+export const mockAICoachTip = {
+  title: "Your AI Coach",
+  contextMessage: "You've completed 11 days without missing a challenge. Today's task involves API integration. Recommended: Spend 20 minutes reviewing REST APIs & async fetch before starting.",
+  actionLabel: "Ask Coach →"
 };
 
 export const mockAchievements = [
   { id: "a1", icon: "🔥", title: "Streak Starter", description: "Completed 7 consecutive challenge days without missing a beat.", unlocked: true, unlockedAt: "3 days ago" },
   { id: "a2", icon: "⚡", title: "Code Speedster", description: "Submitted a challenge in under 20 minutes with 100% test pass rate.", unlocked: true, unlockedAt: "Yesterday" },
   { id: "a3", icon: "🛡️", title: "Shield Master", description: "Activated a Streak Freeze to preserve your progress during busy days.", unlocked: true, unlockedAt: "5 days ago" },
-  { id: "a4", icon: "💎", title: "Glassmorphic Pioneer", description: "Created an Apple-grade UI component with backdrop blur & smooth gradients.", unlocked: true, unlockedAt: "1 day ago" },
+  { id: "a4", icon: "🏆", title: "Consistent Builder", description: "Completed Day 12 challenge and pushed proof of work.", unlocked: true, unlockedAt: "1 day ago" },
   { id: "a5", icon: "👑", title: "Top 3 Leaderboard", description: "Clambered into the top 3 global positions on the ABTalks leaderboard.", unlocked: false, unlockedAt: null },
   { id: "a6", icon: "🚀", title: "60-Day Titan", description: "Complete all 60 days of the ABTalks master journey.", unlocked: false, unlockedAt: null },
   { id: "a7", icon: "🦉", title: "Night Owl Coder", description: "Submitted a challenge between 11:00 PM and 3:00 AM after college classes.", unlocked: true, unlockedAt: "4 days ago" },
@@ -219,12 +275,6 @@ export const mockTestimonials = [
   { name: "Sarah Jenkins", role: "Frontend Dev @ Vercel (IIT Madras Alum)", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80", quote: "Posting my daily LinkedIn & GitHub proof of work got me noticed by Vercel recruiters before I even graduated!" },
   { name: "Liam Patel", role: "Product Engineer @ Linear (BITS Alum)", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80", quote: "The combination of micro-animations, structured challenges, and proof-of-work posting completely elevated my portfolio." },
   { name: "Amara Diallo", role: "UI Architect @ Stripe (NIT Surathkal Alum)", avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80", quote: "Duolingo-style streak motivation meets Apple-grade aesthetics. Hands down the best dev learning experience." }
-];
-
-export const mockMotivationalQuotes = [
-  { quote: "Consistency is the magic ingredient that turns average builders into industry leaders.", author: "Linear Design Manifesto" },
-  { quote: "Simplicity is not the lack of clutter, but the presence of purpose.", author: "Jonathan Ive" },
-  { quote: "Small daily improvements over 60 days lead to staggering, life-changing results.", author: "ABTalks Philosophy" }
 ];
 
 export const mockActivityLogs = [

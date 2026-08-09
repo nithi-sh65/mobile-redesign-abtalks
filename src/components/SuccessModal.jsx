@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { Trophy, Flame, Zap, CheckCircle2, ArrowRight, Share2, ExternalLink } from 'lucide-react';
+import { Trophy, Flame, Zap, CheckCircle2, ArrowRight, Award } from 'lucide-react';
 import { useGamification } from '../context/GamificationContext';
 
 export const SuccessModal = () => {
@@ -9,11 +9,8 @@ export const SuccessModal = () => {
 
   useEffect(() => {
     if (showCelebration) {
-      // Trigger canvas-confetti fireworks
       const count = 200;
-      const defaults = {
-        origin: { y: 0.7 }
-      };
+      const defaults = { origin: { y: 0.65 } };
 
       function fire(particleRatio, opts) {
         confetti({
@@ -23,28 +20,11 @@ export const SuccessModal = () => {
         });
       }
 
-      fire(0.25, {
-        spread: 26,
-        startVelocity: 55,
-      });
-      fire(0.2, {
-        spread: 60,
-      });
-      fire(0.35, {
-        spread: 100,
-        decay: 0.91,
-        scalar: 0.8
-      });
-      fire(0.1, {
-        spread: 120,
-        startVelocity: 25,
-        decay: 0.92,
-        scalar: 1.2
-      });
-      fire(0.1, {
-        spread: 120,
-        startVelocity: 45,
-      });
+      fire(0.25, { spread: 26, startVelocity: 55 });
+      fire(0.2, { spread: 60 });
+      fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+      fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+      fire(0.1, { spread: 120, startVelocity: 45 });
     }
   }, [showCelebration]);
 
@@ -52,24 +32,24 @@ export const SuccessModal = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-lg">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xl">
         <motion.div
-          initial={{ opacity: 0, scale: 0.8, y: 30 }}
+          initial={{ opacity: 0, scale: 0.85, y: 30 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.8, y: 30 }}
+          exit={{ opacity: 0, scale: 0.85, y: 30 }}
           transition={{ type: "spring", stiffness: 350, damping: 25 }}
-          className="w-full max-w-md glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border border-indigo-500/40 text-center relative overflow-hidden"
+          className="w-full max-w-md sapphire-glass rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden border border-cyan-400/40 shadow-2xl sapphire-glow"
         >
-          {/* Ambient Top Glow */}
-          <div className="absolute -top-16 -left-16 w-48 h-48 bg-indigo-500/30 rounded-full blur-3xl" />
-          <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-pink-500/30 rounded-full blur-3xl" />
+          {/* Ambient Glows */}
+          <div className="absolute -top-16 -left-16 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-pink-500/20 rounded-full blur-3xl pointer-events-none" />
 
-          {/* Celebration Icon */}
+          {/* Trophy Icon */}
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1, rotate: [0, 10, -10, 0] }}
             transition={{ delay: 0.1, duration: 0.5 }}
-            className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow-xl shadow-indigo-500/40 ring-4 ring-white/20 relative z-10"
+            className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-cyan-400 via-indigo-500 to-pink-500 flex items-center justify-center text-slate-950 shadow-xl shadow-cyan-500/40 ring-4 ring-cyan-400/30 relative z-10"
           >
             <Trophy className="w-10 h-10 animate-pulse" />
           </motion.div>
@@ -78,69 +58,68 @@ export const SuccessModal = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="mt-4 text-2xl font-black text-slate-900 dark:text-white tracking-tight"
+            className="mt-4 text-2xl sm:text-3xl font-black text-white tracking-tight"
           >
-            Day {celebrationData.day} Completed! 🎉
+            🎉 MISSION COMPLETE!
           </motion.h2>
 
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1"
+            className="text-xs sm:text-sm text-cyan-300 font-extrabold mt-1 uppercase tracking-wider"
           >
-            Phenomenal work! Your submission has been verified and registered to the global timeline.
+            Day {celebrationData.day} completed.
           </motion.p>
 
-          {/* Stat Boost Cards */}
+          {/* Reward Cards */}
           <motion.div 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="grid grid-cols-2 gap-3 my-6 relative z-10"
+            className="space-y-2.5 my-6 text-left relative z-10"
           >
-            <div className="p-3.5 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/30 flex flex-col items-center">
-              <div className="flex items-center gap-1 text-amber-500 text-lg font-black">
-                <Zap className="w-5 h-5 fill-amber-500" />
-                <span>+{celebrationData.xpEarned} XP</span>
+            {/* Streak continuation */}
+            <div className="p-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Flame className="w-5 h-5 text-orange-500 fill-orange-500 animate-flame" />
+                <div>
+                  <span className="text-xs font-black text-white block">🔥 Your streak continues</span>
+                  <span className="text-[11px] font-mono text-orange-400">12 → {celebrationData.newStreak} days</span>
+                </div>
               </div>
-              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider mt-0.5">
-                XP Boosted
-              </span>
+              <CheckCircle2 className="w-4 h-4 text-orange-400" />
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-orange-500/10 dark:bg-orange-500/20 border border-orange-500/30 flex flex-col items-center">
-              <div className="flex items-center gap-1 text-orange-500 text-lg font-black">
-                <Flame className="w-5 h-5 fill-orange-500 animate-flame" />
-                <span>{celebrationData.newStreak} Days</span>
+            {/* XP Boost */}
+            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Zap className="w-5 h-5 text-amber-400 fill-amber-400" />
+                <span className="text-xs font-black text-white">+{celebrationData.xpEarned || 100} XP Boost</span>
               </div>
-              <span className="text-[10px] text-orange-600 dark:text-orange-400 font-bold uppercase tracking-wider mt-0.5">
-                Active Streak
-              </span>
+              <span className="text-xs font-mono font-bold text-amber-400">UNLOCKED</span>
+            </div>
+
+            {/* Achievement Unlocked */}
+            <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Award className="w-5 h-5 text-indigo-400" />
+                <div>
+                  <span className="text-[10px] text-indigo-300 font-extrabold uppercase block">🏆 New Achievement Unlocked</span>
+                  <span className="text-xs font-black text-white">"Consistent Builder"</span>
+                </div>
+              </div>
+              <Sparkles className="w-4 h-4 text-indigo-400 animate-pulse" />
             </div>
           </motion.div>
 
-          {/* Submission links recap */}
-          {(celebrationData.repoUrl || celebrationData.linkedinUrl) && (
-            <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/60 text-left text-xs space-y-1 mb-6 border border-slate-200 dark:border-slate-800">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">Proof of Work Logged</span>
-              {celebrationData.repoUrl && (
-                <p className="truncate text-indigo-500 font-mono flex items-center gap-1">
-                  <ExternalLink className="w-3 h-3 shrink-0" />
-                  <span>{celebrationData.repoUrl}</span>
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="space-y-2 relative z-10">
+          {/* Action Button */}
+          <div className="relative z-10">
             <button
               onClick={closeCelebration}
-              className="w-full py-3 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white font-extrabold text-sm shadow-xl shadow-indigo-500/30 hover:brightness-110 transition-all flex items-center justify-center gap-2"
+              className="w-full py-4 rounded-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-pink-500 text-slate-950 font-black text-sm shadow-xl shadow-cyan-500/30 hover:scale-105 transition-all flex items-center justify-center gap-2 uppercase tracking-wide"
             >
-              <span>Continue Journey</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Continue to Day 13 →</span>
             </button>
           </div>
         </motion.div>
